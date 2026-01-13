@@ -11,7 +11,8 @@ def rendering(model, rays_o, rays_d, tn, tf, nb_bins=100, device='cpu', white_bc
     delta = torch.cat((t[1:] - t[:-1], torch.tensor([1e10], device=device)))
     
     x = rays_o.unsqueeze(1) + t.unsqueeze(0).unsqueeze(-1) * rays_d.unsqueeze(1) # [nb_rays, nb_bins, 3]    
-    
+    x = x / tf #for siren?
+
     colors, density = model.intersect(x.reshape(-1, 3), rays_d.expand(x.shape[1], x.shape[0], 3).transpose(0, 1).reshape(-1, 3))
     
     colors = colors.reshape((x.shape[0], nb_bins, 3)) # [nb_rays, nb_bins, 3]
